@@ -1,0 +1,51 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Small Search Test
+      id: small-search-test
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Small Search Test
+        setup-command: ''
+        command: bash ./tests/small_search.test
+        timeout: 1
+        max-score: 1
+    - name: Big Search Test
+      id: big-search-test
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Big Search Test
+        setup-command: ''
+        command: bash ./tests/big_search.test
+        timeout: 2
+        max-score: 2
+    - name: Memcheck Test
+      id: memcheck-test
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Memcheck Test
+        setup-command: sudo apt update && sudo apt install -y valgrind
+        command: valgrind --error-exitcode=1 --leak-check=full ./search ./tests/big_accounts.bin
+          < ./tests/big_input.txt 1>/dev/null
+        timeout: 4
+        max-score: 4
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        SMALL-SEARCH-TEST_RESULTS: "${{steps.small-search-test.outputs.result}}"
+        BIG-SEARCH-TEST_RESULTS: "${{steps.big-search-test.outputs.result}}"
+        MEMCHECK-TEST_RESULTS: "${{steps.memcheck-test.outputs.result}}"
+      with:
+        runners: small-search-test,big-search-test,memcheck-test
