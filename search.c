@@ -50,21 +50,22 @@ int main(int argc, char *argv[]) {
 		// Are we using the terminal or piped input?
 		int terminal = isatty(0);
 
-		// If we are using terminal, we want a cursor
-		if(terminal == 1) {
-			printf(">> ");
-		}
+		// We want a cursor
+		printf(">> ");
 
 		input_read = getline(&input, &input_len, stdin);
-		if(input_read == -1) break; // EOF
-		// if(input_read == 0) continue; // No empty inputs please.
+		if(input_read == -1) {
+			printf("\n");
+			break; // EOF
+		}
+		if(input_read == 0) continue; // No empty inputs please.
 
 		input[input_read - 1] = '\0'; // Null terminate input to act as string
 
 		
 
 		// If piped input, echo line
-		if(terminal == 0) printf(">> %s\n", input);
+		if(terminal == 0) printf("%s\n", input);
 
 		// For formatting purposes.
 		printf("----------------------------------------\n");
