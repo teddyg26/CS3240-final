@@ -74,6 +74,8 @@ int main(int argc, char *argv[]) {
 		printf("Name: %s\nAvailable Funds: $%zu.%02zu\n#: %lu\n", found->name, dollars, cents, found->acctnum);
 	} while(true);
 
+	free(input);
+	free(accounts);
 	return EXIT_SUCCESS;
 }
 
