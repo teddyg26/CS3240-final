@@ -11,7 +11,7 @@ defrag: $(OBJ)
 	$(CC) $(CFLAGS) -c $<
 
 test: search
-	./search ./tests/small_input.txt
+	./search ./tests/small_accounts.bin < ./tests/small_input.txt
 
 vgdb: 
 	@if [ -z "$(PROG)" ]; then \
@@ -21,12 +21,12 @@ vgdb:
 
 memcheck: 
 	@if [ -z "$(PROG)" ]; then \
-		echo "Usage: make memcheck PROG=\"search \[input.txt\]\""; exit 1; \
+		echo "Usage: make memcheck PROG=\"search \[input.bin\]\""; exit 1; \
 	fi
 	valgrind --error-exitcode=1 --leak-check=full --track-origins=yes ./$(PROG)
 
 memsearch: search
-	$(MAKE) memcheck PROG="search ./tests/small_input.txt"
+	$(MAKE) memcheck PROG="search ./tests/small_accounts.bin < ./tests/small_input.txt"
 
 
 .PHONY: clean

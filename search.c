@@ -1,4 +1,5 @@
 #define _GNU_SOURCE
+#include <stdint.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -45,7 +46,7 @@ int main(int argc, char *argv[]) {
 	char *input = NULL;
 	size_t input_len = 0;
 	ssize_t input_read;
-	do {
+	while(true) {
 		// Are we using the terminal or piped input?
 		int terminal = isatty(0);
 
@@ -61,7 +62,11 @@ int main(int argc, char *argv[]) {
 		// If piped input, echo line
 		if(terminal == 0) printf("%s\n", input);
 
-		ACCOUNT_T *found = bsearch(input, accounts, num_accounts, sizeof(ACCOUNT_T), namecompar);
+		// For formatting purposes.
+		printf("----------------------------------------\n");
+
+		ACCOUNT_T key = { .name = input, .funds = 0, .acctnum = 0 };
+		ACCOUNT_T *found = bsearch(&key, accounts, num_accounts, sizeof(ACCOUNT_T), namecompar);
 		if(found == NULL) {
 			printf("X! account name: '%s' not found!\n", input);
 			continue;
@@ -72,27 +77,52 @@ int main(int argc, char *argv[]) {
 
 		// Print found account.
 		printf("Name: %s\nAvailable Funds: $%zu.%02zu\n#: %lu\n", found->name, dollars, cents, found->acctnum);
-	} while(true);
+	}
 
 	free(input);
+
+	for(size_t i = 0; i < num_accounts; i++) free(accounts[i].name);
 	free(accounts);
 	return EXIT_SUCCESS;
 }
 
 int namecompar(const void *a, const void *b) {
-	ACCOUNT_T ea = *(ACCOUNT_T*)a;
-	ACCOUNT_T eb = *(ACCOUNT_T*)b;
-	return strcmp(ea.name, eb.name);
+	const ACCOUNT_T *ea = a;
+	const ACCOUNT_T *eb = b;
+	return strcmp(ea->name, eb->name);
 }
 
 // Reads a binary file and returns a malloc'd array of
 // ACCOUNT_T. Also sets arr_len to total elements created.
-//  Returns NULL if file not found or errors encountered.
+// Returns NULL if file not found or errors encountered.
 ACCOUNT_T* parser(char *bin_file_name, size_t *arr_len) {
 	FILE *bin = fopen(bin_file_name, "rb");
 	if(bin == NULL) return NULL;
 
-	do {
-		ACCOUNT_T *arr = realloc(arr, arr_len);
-	} while(!= EOF); // Figure this out in a minute
+	*arr_len = 0;
+	ACCOUNT_T *arr = NULL;
+	uint8_t name_len_byte; // We will only read 1 byte and then cast to size_t later.
+	
+	// Will try to read the length of the name of the next field.
+	// If we have reached EOF, there should be nothing there to read, so
+	// we are done.
+	while(fread(&name_len_byte, sizeof(name_len_byte), 1, bin) == 1) {
+		size_t name_len = (size_t)name_len_byte;
+		// Resize array
+		arr = realloc(arr, sizeof(ACCOUNT_T) * (*arr_len + 1));
+
+		// Set fields of new account
+		arr[*arr_len].name = malloc(name_len + 1);
+		fread(arr[*arr_len].name, 1, name_len, bin);
+		arr[*arr_len].name[name_len] = '\0';
+
+		fread(&arr[*arr_len].funds, 1, sizeof(ssize_t), bin);
+
+		fread(&arr[*arr_len].acctnum, 1, sizeof(unsigned long), bin);
+		
+		(*arr_len)++;
+	}
+
+	fclose(bin);
+	return arr;
 }
