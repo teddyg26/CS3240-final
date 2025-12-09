@@ -68,7 +68,7 @@ int main(int argc, char *argv[]) {
 		ACCOUNT_T key = { .name = input, .funds = 0, .acctnum = 0 };
 		ACCOUNT_T *found = bsearch(&key, accounts, num_accounts, sizeof(ACCOUNT_T), namecompar);
 		if(found == NULL) {
-			printf("X! account name: '%s' not found!\n", input);
+			printf("X! account name '%s' not found!\n", input);
 			continue;
 		}
 
