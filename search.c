@@ -57,7 +57,7 @@ int main(int argc, char *argv[]) {
 
 		input_read = getline(&input, &input_len, stdin);
 		if(input_read == -1) break; // EOF
-		if(input_read == 0) continue; // No empty inputs please.
+		// if(input_read == 0) continue; // No empty inputs please.
 
 		input[input_read - 1] = '\0'; // Null terminate input to act as string
 
